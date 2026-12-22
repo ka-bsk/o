@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高千穂中学校２学期保健室来室状況まとめ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'M PLUS Rounded 1c', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+      .print-break { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-[#fdfaf5] text-[#5c534a] min-h-screen">
+
+  <!-- ヘッダー -->
+  <header class="bg-gradient-to-r from-[#8eb897] to-[#a7c9a9] text-white shadow-sm rounded-b-3xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2.5 drop-shadow-sm">
+          <span class="bg-white/25 p-2 rounded-2xl">🍀</span> 高千穂中学校２学期保健室来室状況まとめ
+        </h1>
+        <p class="text-[#f2f8f3] text-sm mt-2 font-medium">集計期間：令和8年8月26日 〜 令和8年12月22日（教職員共有用）</p>
+      </div>
+      <div class="flex gap-2 no-print">
+        <button onclick="window.print()" class="bg-white text-[#527a5b] hover:bg-[#f4f9f5] font-bold px-5 py-2.5 rounded-full text-sm shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+          印刷 / PDF保存
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- フィルター（表示対象切り替え） -->
+    <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] p-4 no-print">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-sm font-bold text-[#7d7265] mr-2">表示範囲：</span>
+        <div id="filter-buttons" class="flex flex-wrap gap-2">
+          <!-- JSでボタンを生成 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- サマリーカード -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 print-break">
+      <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] p-5 border-l-8 border-l-[#8eb897]">
+        <p class="text-xs font-bold text-[#7d7265]">内科 延べ件数（症状別）</p>
+        <p class="text-3xl font-bold text-[#4a6b51] mt-1" id="kpi-internal">0<span class="text-base font-normal text-[#8a7f72] ml-1">件</span></p>
+        <p class="text-xs text-[#8a7f72] mt-1" id="kpi-internal-sub">男 0 / 女 0</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] p-5 border-l-8 border-l-[#f4a261]">
+        <p class="text-xs font-bold text-[#7d7265]">外科 延べ件数（症状別）</p>
+        <p class="text-3xl font-bold text-[#b86b2d] mt-1" id="kpi-surgical">0<span class="text-base font-normal text-[#8a7f72] ml-1">件</span></p>
+        <p class="text-xs text-[#8a7f72] mt-1" id="kpi-surgical-sub">男 0 / 女 0</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] p-5 border-l-8 border-l-[#e09f96]">
+        <p class="text-xs font-bold text-[#7d7265]">来室件数（場合・場所別）</p>
+        <p class="text-3xl font-bold text-[#9c5a51] mt-1" id="kpi-total">0<span class="text-base font-normal text-[#8a7f72] ml-1">件</span></p>
+        <p class="text-xs text-[#8a7f72] mt-1" id="kpi-total-sub">男 0 / 女 0</p>
+        <p class="text-[11px] text-[#a69a8d] mt-1.5 leading-snug">※1回の来室で複数症状を訴えることがあるため、内科・外科の合計より少なくなります。</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] p-5 border-l-8 border-l-[#89b6d6]">
+        <p class="text-xs font-bold text-[#7d7265]">よくある症状・場面</p>
+        <p class="text-lg font-bold text-[#476f8a] mt-2 leading-tight" id="kpi-top">-</p>
+        <p class="text-xs text-[#8a7f72] mt-1" id="kpi-top-sub">-</p>
+      </div>
+    </div>
+
+    <!-- グラフから分かること（自動コメント） -->
+    <div class="bg-[#fdf8f0] rounded-2xl shadow-sm border border-[#e8decb] p-5 print-break">
+      <h2 class="text-base font-bold text-[#5c534a] mb-2.5 flex items-center gap-2">
+        <span class="text-lg">💡</span> <span id="insight-title">全校合計</span> のグラフから分かること
+      </h2>
+      <ul id="insight-list" class="space-y-1.5 text-sm text-[#6b6054] list-disc list-inside leading-relaxed">
+        <!-- JSで自動生成 -->
+      </ul>
+    </div>
+
+    <!-- グラフセクション -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 print-break">
+      <!-- 内科症状別 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] p-5">
+        <h2 class="text-base font-bold text-[#5c534a] mb-4 flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[#8eb897]"></span> 内科 症状別件数
+        </h2>
+        <div class="h-64 relative">
+          <canvas id="chartInternal"></canvas>
+        </div>
+      </div>
+
+      <!-- 外科症状別 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] p-5">
+        <h2 class="text-base font-bold text-[#5c534a] mb-4 flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[#f4a261]"></span> 外科 症状別件数
+        </h2>
+        <div class="h-64 relative">
+          <canvas id="chartSurgical"></canvas>
+        </div>
+      </div>
+
+      <!-- 場合別 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] p-5">
+        <h2 class="text-base font-bold text-[#5c534a] mb-4 flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[#e09f96]"></span> 来室した場合（時間帯・場面）
+        </h2>
+        <div class="h-64 relative">
+          <canvas id="chartSituation"></canvas>
+        </div>
+      </div>
+
+      <!-- 場所別 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] p-5">
+        <h2 class="text-base font-bold text-[#5c534a] mb-4 flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-[#89b6d6]"></span> 発生した場所
+        </h2>
+        <div class="h-64 relative">
+          <canvas id="chartLocation"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- クラス別一覧テーブル -->
+    <div class="bg-white rounded-2xl shadow-sm border border-[#e8e1d7] overflow-hidden print-break">
+      <div class="p-5 border-b border-[#e8e1d7] bg-[#faf6f0] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+        <h2 class="text-base font-bold text-[#5c534a] flex items-center gap-2">
+          <span>📋</span> 学年・クラス別 来室状況一覧
+        </h2>
+        <span class="text-xs text-[#8a7f72]">※行をクリックすると該当クラスのグラフを表示します</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-[#f5efe6] text-[#7d7265] font-bold border-b border-[#e8e1d7]">
+            <tr>
+              <th class="px-4 py-3">クラス</th>
+              <th class="px-4 py-3 text-right">内科(男)</th>
+              <th class="px-4 py-3 text-right">内科(女)</th>
+              <th class="px-4 py-3 text-right bg-[#eef5ef] text-[#4a6b51]">内科 計</th>
+              <th class="px-4 py-3 text-right">外科(男)</th>
+              <th class="px-4 py-3 text-right">外科(女)</th>
+              <th class="px-4 py-3 text-right bg-[#fdf2e9] text-[#b86b2d]">外科 計</th>
+              <th class="px-4 py-3 text-right bg-[#f9ecea] text-[#9c5a51]">来室総数</th>
+            </tr>
+          </thead>
+          <tbody id="summary-table-body" class="divide-y divide-[#f0ebe1]">
+            <!-- JSで生成 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 注記 -->
+    <div class="text-xs text-[#8a7f72] bg-[#f5efe6] rounded-2xl p-4 space-y-1 border border-[#e8e1d7]">
+      <p>※ 本データは「保健室利用症状別集計（クラス別）」「保健室利用場合別集計」「保健室利用場所別集計」（令和8年8月26日〜令和8年12月22日）をもとに作成しています。</p>
+      <p>※ 1回の来室で複数の症状（例：頭痛と吐き気など）を訴える場合があるため、「内科・外科の延べ件数」と「実際の来室件数」は一致しません。</p>
+      <p>※ 一部の項目はPDFの読み取り結果から集計しているため、空欄や判別が難しい箇所は0として扱っている場合があります。正式な統計値としては原本をご確認ください。</p>
+    </div>
+
+  </main>
+
+  <script>
+    // PDFデータをもとにした集計データ
+    const classData = {
+      '1年1組': {
+        grade: 1,
+        internalTotal: { m: 13, f: 24, t: 37 },
+        surgicalTotal: { m: 6, f: 10, t: 16 },
+        visitTotal: { m: 12, f: 30, t: 42 },
+        internal: { '頭痛': 10, '腹痛': 6, 'だるい': 5, '気持ち悪い': 3, '吐き気・嘔吐': 2, 'のどが痛い': 4, 'せき': 3, 'ふらふらする': 2 },
+        surgical: { '擦り傷': 2, '捻挫': 2, '突き指・打撲': 2, '火傷': 3, 'その他': 5 },
+        situation: { '体育授業': 5, '普通授業': 2, '中休み': 24, '昼休み': 2, '入力なし': 6 },
+        location: { '体育館': 7, '普通教室': 23, '入力なし': 6 }
+      },
+      '1年2組': {
+        grade: 1,
+        internalTotal: { m: 9, f: 8, t: 17 },
+        surgicalTotal: { m: 6, f: 1, t: 7 },
+        visitTotal: { m: 13, f: 5, t: 18 },
+        internal: { '頭痛': 4, '腹痛': 2, '気持ち悪い': 2, '吐き気・嘔吐': 2, 'せき': 3 },
+        surgical: { '擦り傷': 3, 'その他': 2 },
+        situation: { '体育授業': 3, '中休み': 11, '入力なし': 2 },
+        location: { '運動場': 2, '体育館': 2, '普通教室': 12, '入力なし': 2 }
+      },
+      '1年3組': {
+        grade: 1,
+        internalTotal: { m: 11, f: 16, t: 27 },
+        surgicalTotal: { m: 2, f: 6, t: 8 },
+        visitTotal: { m: 6, f: 13, t: 19 },
+        internal: { '頭痛': 7, '腹痛': 3, 'だるい': 6, '気持ち悪い': 2, 'のどが痛い': 3, 'せき': 2, '暑い・寒い': 3 },
+        surgical: { '擦り傷': 3, '火傷': 2 },
+        situation: { '体育授業': 3, '中休み': 7, '部活動・クラブ': 2, '放課後': 2, '入力なし': 1 },
+        location: { '実験実習室': 2, '体育館': 5, '普通教室': 9, '通学路': 2 }
+      },
+      '2年1組': {
+        grade: 2,
+        internalTotal: { m: 21, f: 30, t: 51 },
+        surgicalTotal: { m: 4, f: 12, t: 16 },
+        visitTotal: { m: 15, f: 34, t: 49 },
+        internal: { '頭痛': 14, '腹痛': 14, 'だるい': 4, '疲れた': 2, '気持ち悪い': 9, '吐き気・嘔吐': 2, 'のどが痛い': 4, '暑い・寒い': 2 },
+        surgical: { '擦り傷': 2, '突き指・打撲': 4, '火傷': 2, 'その他': 5 },
+        situation: { '始業前': 2, '体育授業': 4, '普通授業': 2, '中休み': 28, '給食': 1, '部活動・クラブ': 2, '学校行事': 3, 'その他': 2, '入力なし': 4 },
+        location: { '運動場': 2, '廊下・階段': 2, '体育館': 7, '普通教室': 29, '家庭管理下': 3, 'その他': 4, '入力なし': 4 }
+      },
+      '2年2組': {
+        grade: 2,
+        internalTotal: { m: 42, f: 39, t: 81 },
+        surgicalTotal: { m: 11, f: 12, t: 23 },
+        visitTotal: { m: 34, f: 37, t: 71 },
+        internal: { '頭痛': 26, '腹痛': 9, 'だるい': 3, '気持ち悪い': 19, '吐き気・嘔吐': 4, 'のどが痛い': 4, 'せき': 3, '暑い・寒い': 4, 'ふらふらする': 3, 'その他': 7 },
+        surgical: { '擦り傷': 3, '捻挫': 3, '突き指・打撲': 3, 'その他': 7 },
+        situation: { '体育授業': 8, '普通授業': 5, '中休み': 42, '給食': 3, '部活動・クラブ': 3, '放課後': 3, 'その他': 2, '入力なし': 2 },
+        location: { '運動場': 6, '体育館': 6, '普通教室': 51, 'その他': 3, '入力なし': 2 }
+      },
+      '3年1組': {
+        grade: 3,
+        internalTotal: { m: 10, f: 19, t: 29 },
+        surgicalTotal: { m: 9, f: 6, t: 15 },
+        visitTotal: { m: 15, f: 21, t: 36 },
+        internal: { '頭痛': 5, '腹痛': 8, '気持ち悪い': 2, '吐き気・嘔吐': 2, 'せき': 2, 'その他': 3 },
+        surgical: { '擦り傷': 2, '突き指・打撲': 5, 'その他': 7 },
+        situation: { '体育授業': 4, '中休み': 20, '昼休み': 2, '入力なし': 4 },
+        location: { '廊下・階段': 2, '体育館': 6, '普通教室': 23, '入力なし': 4 }
+      },
+      '3年2組': {
+        grade: 3,
+        internalTotal: { m: 5, f: 17, t: 22 },
+        surgicalTotal: { m: 0, f: 7, t: 7 },
+        visitTotal: { m: 2, f: 18, t: 20 },
+        internal: { '頭痛': 6, '腹痛': 4, 'だるい': 2, '気持ち悪い': 2, 'ふらふらする': 3 },
+        surgical: { '擦り傷': 2, 'その他': 3 },
+        situation: { '体育授業': 2, '普通授業': 3, '中休み': 9, '放課後': 2 },
+        location: { '運動場': 3, '体育館': 4, '普通教室': 10 }
+      },
+      '3年4組': {
+        grade: 3,
+        internalTotal: { m: 0, f: 10, t: 10 },
+        surgicalTotal: { m: 0, f: 5, t: 5 },
+        visitTotal: { m: 0, f: 10, t: 10 },
+        internal: { '頭痛': 4, '腹痛': 3, '吐き気・嘔吐': 2 },
+        surgical: { '突き指・打撲': 2 },
+        situation: { '中休み': 4, '昼休み': 2 },
+        location: { '廊下・階段': 2, '体育館': 2, '普通教室': 5 }
+      },
+      '3年5組': {
+        grade: 3,
+        internalTotal: { m: 0, f: 0, t: 0 },
+        surgicalTotal: { m: 0, f: 0, t: 0 },
+        visitTotal: { m: 4, f: 0, t: 4 },
+        internal: {},
+        surgical: {},
+        situation: { '普通授業': 2, '入力なし': 2 },
+        location: { '普通教室': 2, '入力なし': 2 }
+      }
+    };
+
+    const filters = [
+      { id: 'all', label: '全校合計' },
+      { id: 'g1', label: '1学年' },
+      { id: 'g2', label: '2学年' },
+      { id: 'g3', label: '3学年' },
+      ...Object.keys(classData).map(c => ({ id: c, label: c }))
+    ];
+
+    let currentFilter = 'all';
+    let charts = {};
+
+    // オブジェクトの合計を計算
+    function sumDicts(dicts) {
+      const res = {};
+      dicts.forEach(d => {
+        Object.entries(d).forEach(([k, v]) => {
+          res[k] = (res[k] || 0) + v;
+        });
+      });
+      return res;
+    }
+
+    // フィルターに応じたデータを取得
+    function getAggregatedData(filterId) {
+      let targetKeys = [];
+      if (filterId === 'all') {
+        targetKeys = Object.keys(classData);
+      } else if (filterId.startsWith('g')) {
+        const g = parseInt(filterId[1]);
+        targetKeys = Object.keys(classData).filter(k => classData[k].grade === g);
+      } else {
+        targetKeys = [filterId];
+      }
+
+      const items = targetKeys.map(k => classData[k]);
+      return {
+        internalTotal: {
+          m: items.reduce((s, i) => s + i.internalTotal.m, 0),
+          f: items.reduce((s, i) => s + i.internalTotal.f, 0),
+          t: items.reduce((s, i) => s + i.internalTotal.t, 0)
+        },
+        surgicalTotal: {
+          m: items.reduce((s, i) => s + i.surgicalTotal.m, 0),
+          f: items.reduce((s, i) => s + i.surgicalTotal.f, 0),
+          t: items.reduce((s, i) => s + i.surgicalTotal.t, 0)
+        },
+        visitTotal: {
+          m: items.reduce((s, i) => s + i.visitTotal.m, 0),
+          f: items.reduce((s, i) => s + i.visitTotal.f, 0),
+          t: items.reduce((s, i) => s + i.visitTotal.t, 0)
+        },
+        internal: sumDicts(items.map(i => i.internal)),
+        surgical: sumDicts(items.map(i => i.surgical)),
+        situation: sumDicts(items.map(i => i.situation)),
+        location: sumDicts(items.map(i => i.location))
+      };
+    }
+
+    // ソートして上位を取得（「入力なし」「その他」は除外）
+    function sortEntries(obj) {
+      return Object.entries(obj)
+        .filter(([k, v]) => v > 0 && k !== '入力なし' && k !== 'その他')
+        .sort((a, b) => b[1] - a[1]);
+    }
+
+    // グラフ更新
+    function renderBarChart(canvasId, entries, color) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      if (charts[canvasId]) {
+        charts[canvasId].destroy();
+      }
+      const labels = entries.length ? entries.map(e => e[0]) : ['データなし'];
+      const data = entries.length ? entries.map(e => e[1]) : [0];
+
+      charts[canvasId] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: '件数',
+            data,
+            backgroundColor: color,
+            borderRadius: 8,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: 'y',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.raw} 件`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: '#8a7f72' },
+              grid: { color: '#f0ebe1' }
+            },
+            y: {
+              ticks: { color: '#5c534a', font: { family: "'M PLUS Rounded 1c', sans-serif" } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // 画面更新
+    function updateDashboard(filterId) {
+      currentFilter = filterId;
+
+      // ボタンのアクティブ状態更新
+      document.querySelectorAll('#filter-buttons button').forEach(btn => {
+        if (btn.dataset.id === filterId) {
+          btn.className = 'px-4 py-1.5 rounded-full text-sm font-bold bg-[#8eb897] text-white shadow-sm transition';
+        } else {
+          btn.className = 'px-4 py-1.5 rounded-full text-sm font-medium bg-[#f5efe6] text-[#6b6054] hover:bg-[#ebe3d5] transition';
+        }
+      });
+
+      const agg = getAggregatedData(filterId);
+
+      // KPI更新
+      document.getElementById('kpi-internal').innerHTML = `${agg.internalTotal.t}<span class="text-base font-normal text-[#8a7f72] ml-1">件</span>`;
+      document.getElementById('kpi-internal-sub').textContent = `男 ${agg.internalTotal.m} / 女 ${agg.internalTotal.f}`;
+
+      document.getElementById('kpi-surgical').innerHTML = `${agg.surgicalTotal.t}<span class="text-base font-normal text-[#8a7f72] ml-1">件</span>`;
+      document.getElementById('kpi-surgical-sub').textContent = `男 ${agg.surgicalTotal.m} / 女 ${agg.surgicalTotal.f}`;
+
+      document.getElementById('kpi-total').innerHTML = `${agg.visitTotal.t}<span class="text-base font-normal text-[#8a7f72] ml-1">件</span>`;
+      document.getElementById('kpi-total-sub').textContent = `男 ${agg.visitTotal.m} / 女 ${agg.visitTotal.f}`;
+
+      const topInt = sortEntries(agg.internal)[0];
+      const topSit = sortEntries(agg.situation)[0];
+      document.getElementById('kpi-top').textContent = topInt ? `最多症状: ${topInt[0]} (${topInt[1]}件)` : '症状データなし';
+      document.getElementById('kpi-top-sub').textContent = topSit ? `最多場面: ${topSit[0]} (${topSit[1]}件)` : '-';
+
+      // グラフから分かること（自動解説）の更新
+      const filterObj = filters.find(f => f.id === filterId);
+      document.getElementById('insight-title').textContent = filterObj ? filterObj.label : '';
+      const insightList = document.getElementById('insight-list');
+      const insights = [];
+
+      const totalSym = agg.internalTotal.t + agg.surgicalTotal.t;
+      if (totalSym > 0) {
+        const ratio = Math.round((agg.internalTotal.t / totalSym) * 100);
+        if (ratio >= 65) {
+          insights.push(`内科の訴えが全体の約 ${ratio}% を占めており、体調不良での来室が中心です。`);
+        } else if (ratio <= 35) {
+          insights.push(`外科の訴えが全体の約 ${100 - ratio}% を占めており、ケガ等の処置での来室が多めです。`);
+        } else {
+          insights.push(`内科（${agg.internalTotal.t}件）と外科（${agg.surgicalTotal.t}件）がバランスよく発生しています。`);
+        }
+      }
+
+      if (agg.visitTotal.t > 0) {
+        if (agg.visitTotal.f > agg.visitTotal.m * 1.4) {
+          insights.push(`性別では女子（${agg.visitTotal.f}件）が男子（${agg.visitTotal.m}件）より多く来室しています。`);
+        } else if (agg.visitTotal.m > agg.visitTotal.f * 1.4) {
+          insights.push(`性別では男子（${agg.visitTotal.m}件）が女子（${agg.visitTotal.f}件）より多く来室しています。`);
+        } else {
+          insights.push(`男女比はほぼ同程度（男 ${agg.visitTotal.m}件 / 女 ${agg.visitTotal.f}件）です。`);
+        }
+      }
+
+      const top2Int = sortEntries(agg.internal).slice(0, 2);
+      if (top2Int.length > 0) {
+        insights.push(`内科では「${top2Int.map(e => `${e[0]}(${e[1]}件)`).join('」「')}」が多く見られます。`);
+      }
+
+      const top2Surg = sortEntries(agg.surgical).slice(0, 2);
+      if (top2Surg.length > 0) {
+        insights.push(`外科では「${top2Surg.map(e => `${e[0]}(${e[1]}件)`).join('」「')}」が上位です。`);
+      }
+
+      const topLoc = sortEntries(agg.location)[0];
+      if (topSit && topLoc) {
+        insights.push(`時間帯・場面では「${topSit[0]}(${topSit[1]}件)」、場所では「${topLoc[0]}(${topLoc[1]}件)」での発生が最も多くなっています。`);
+      }
+
+      if (insights.length === 0) {
+        insights.push('該当する期間の来室データはほとんどありません。');
+      }
+
+      insightList.innerHTML = insights.map(text => `<li>${text}</li>`).join('');
+
+      // グラフ描画（温かいパステル・アースカラー）
+      renderBarChart('chartInternal', sortEntries(agg.internal), '#8eb897');
+      renderBarChart('chartSurgical', sortEntries(agg.surgical), '#f4a261');
+      renderBarChart('chartSituation', sortEntries(agg.situation), '#e09f96');
+      renderBarChart('chartLocation', sortEntries(agg.location), '#89b6d6');
+    }
+
+    // テーブル生成
+    function renderTable() {
+      const tbody = document.getElementById('summary-table-body');
+      tbody.innerHTML = '';
+
+      Object.entries(classData).forEach(([name, d]) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#faf6f0] cursor-pointer transition';
+        tr.onclick = () => {
+          updateDashboard(name);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-bold text-[#527a5b]">${name}</td>
+          <td class="px-4 py-3 text-right">${d.internalTotal.m}</td>
+          <td class="px-4 py-3 text-right">${d.internalTotal.f}</td>
+          <td class="px-4 py-3 text-right bg-[#eef5ef]/60 font-bold text-[#4a6b51]">${d.internalTotal.t}</td>
+          <td class="px-4 py-3 text-right">${d.surgicalTotal.m}</td>
+          <td class="px-4 py-3 text-right">${d.surgicalTotal.f}</td>
+          <td class="px-4 py-3 text-right bg-[#fdf2e9]/60 font-bold text-[#b86b2d]">${d.surgicalTotal.t}</td>
+          <td class="px-4 py-3 text-right bg-[#f9ecea]/60 font-bold text-[#9c5a51]">${d.visitTotal.t}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // 全校合計行
+      const all = getAggregatedData('all');
+      const totalTr = document.createElement('tr');
+      totalTr.className = 'bg-[#f5efe6] font-bold cursor-pointer';
+      totalTr.onclick = () => {
+        updateDashboard('all');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      totalTr.innerHTML = `
+        <td class="px-4 py-3 text-[#5c534a]">全校合計</td>
+        <td class="px-4 py-3 text-right">${all.internalTotal.m}</td>
+        <td class="px-4 py-3 text-right">${all.internalTotal.f}</td>
+        <td class="px-4 py-3 text-right bg-[#e2efe4] text-[#4a6b51]">${all.internalTotal.t}</td>
+        <td class="px-4 py-3 text-right">${all.surgicalTotal.m}</td>
+        <td class="px-4 py-3 text-right">${all.surgicalTotal.f}</td>
+        <td class="px-4 py-3 text-right bg-[#fbe6d4] text-[#b86b2d]">${all.surgicalTotal.t}</td>
+        <td class="px-4 py-3 text-right bg-[#f3dad6] text-[#9c5a51]">${all.visitTotal.t}</td>
+      `;
+      tbody.appendChild(totalTr);
+    }
+
+    // 初期化
+    window.addEventListener('DOMContentLoaded', () => {
+      const btnContainer = document.getElementById('filter-buttons');
+      filters.forEach(f => {
+        const btn = document.createElement('button');
+        btn.dataset.id = f.id;
+        btn.textContent = f.label;
+        btn.onclick = () => updateDashboard(f.id);
+        btnContainer.appendChild(btn);
+      });
+
+      renderTable();
+      updateDashboard('all');
+    });
+  </script>
+</body>
+</html>
